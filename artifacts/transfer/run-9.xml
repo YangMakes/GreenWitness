@@ -1,0 +1,2 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="3"><testcase classname="test_calendar" name="test_february[1900-28]" /><testcase classname="test_calendar" name="test_february[2000-29]"><failure /></testcase><testcase classname="test_calendar" name="test_february[2028-29]"><failure /></testcase></testsuite></testsuites>

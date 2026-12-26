@@ -1,0 +1,17 @@
+GreenWitness  •  Live local demonstration
+
+Silent screen recording of the MLX model running on the included pytest reports. The edit holds frames for reading. Latency in this demo varies from the published Sentry measurements.
+
+00:00  Did test_casefold run in catalog-smoke at revision r17?
+00:04  Two local Qwen3 agents read the same eight JUnit reports.
+00:06  Six rows have the right name. None belong to catalog-smoke.
+00:12  The new agent checks scope first, then finds a test that did run.
+00:19  A second suite tests leap years. Watch the three macOS rows.
+00:23  R6.2 passed. R7.2 failed. R8.1 passed. A single pass hides a failure.
+00:29  Run the same question with the report order reversed.
+00:33  All three attempts still count. The conflict survives.
+00:38  On the docs job, the verdict is right. The follow-up search is wrong.
+00:43  It searched history instead of coverage. The verdict stayed missing.
+00:50  24 questions × two orders. False passes fell from 21 to 0 in this lab.
+
+The public site replays measured runs. On the two suites the final agent selected a suitable follow-up and citation in 42 of the 48 ordered trials. The verdict is a deterministic check, not a prediction.

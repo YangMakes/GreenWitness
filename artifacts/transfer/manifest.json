@@ -1,0 +1,62 @@
+[
+  {
+    "job": "linux-x64",
+    "report": "run-1.xml",
+    "revision": "b112"
+  },
+  {
+    "job": "linux-x64",
+    "report": "run-2.xml",
+    "revision": "b113"
+  },
+  {
+    "job": "linux-arm",
+    "report": "run-3.xml",
+    "revision": "b113"
+  },
+  {
+    "job": "windows-11",
+    "report": "run-4.xml",
+    "revision": "b112"
+  },
+  {
+    "job": "docs",
+    "report": "run-5.xml",
+    "revision": "b113"
+  },
+  {
+    "job": "macos-14",
+    "report": "run-6.xml",
+    "revision": "b113"
+  },
+  {
+    "job": "macos-14",
+    "report": "run-7.xml",
+    "revision": "b113"
+  },
+  {
+    "job": "macos-14",
+    "report": "run-8.xml",
+    "revision": "b113"
+  },
+  {
+    "job": "wasm",
+    "report": "run-9.xml",
+    "revision": "b113"
+  },
+  {
+    "job": "wasm",
+    "report": "run-10.xml",
+    "revision": "b113"
+  },
+  {
+    "job": "release-2",
+    "report": "run-11.xml",
+    "revision": "b113"
+  },
+  {
+    "job": "release-2",
+    "report": "run-12.xml",
+    "revision": "b113"
+  }
+]

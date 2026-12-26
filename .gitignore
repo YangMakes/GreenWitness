@@ -1,0 +1,17 @@
+/.venv/
+/private/
+/artifacts/runs/
+/lab/work/
+*.dsn
+*.log
+.env*
+.DS_Store
+__pycache__/
+.pytest_cache/
+*.pyc
+node_modules/
+**/*.mp4
+*.mov
+/artifacts/verified/
+/.ruff_cache/
+!/docs/assets/live.mp4

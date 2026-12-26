@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en" data-runtime="recorded">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>GreenWitness — Which test actually ran?</title>
+    <meta
+      name="description"
+      content="Follow one false pass through a local CI agent. Inspect the real JUnit rows, compare model traces, and replay 24 test questions in two orders."
+    />
+    <link rel="icon" href="./assets/mark.svg" />
+    <link
+      rel="preload"
+      href="./assets/space-grotesk-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="./style.css" />
+    <script defer src="./app.js"></script>
+  </head>
+  <body>
+    <a href="#case" class="skip">Jump to cases</a>
+    <header>
+      <div class="wrap top">
+        <a href="./" class="brand"
+          ><img
+            src="./assets/mark.svg"
+            width="34"
+            height="34"
+            alt=""
+          />GreenWitness</a
+        >
+        <nav aria-label="On this page">
+          <a href="#lab">Replay</a><a href="#results">Results</a
+          ><a href="#traces">Sentry</a>
+        </nav>
+        <a class="source" href="https://github.com/YangMakes/GreenWitness"
+          >Source <span aria-hidden="true">↗</span></a
+        >
+      </div>
+    </header>
+    <main>
+      <section class="wrap" id="lab">
+        <div class="intro">
+          <div>
+            <p class="eyebrow">
+              <span class="status"></span><span id="mode">Recorded runs</span
+              ><small>/</small> Qwen3 4B <small>·</small> MLX
+            </p>
+            <h1>Which test <em>actually</em> ran?</h1>
+            <p class="dek">
+              Trace a CI agent from a test name to the exact job, revision and
+              attempt.
+            </p>
+          </div>
+          <a href="#demo" class="watch"
+            ><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M4 2 14 8 4 14Z" fill="currentColor" /></svg
+            >Watch a live run</a
+          >
+        </div>
+        <form id="controls">
+          <label class="select-label"
+            ><span>Test suite</span
+            ><select id="suite">
+              <option value="demo">Unicode lookup</option>
+              <option value="transfer">Calendar</option>
+            </select></label
+          >
+          <label class="select-label"
+            ><span>Question</span
+            ><select id="case" aria-label="Choose a test question">
+              <option>Loading…</option>
+            </select></label
+          >
+          <button
+            type="button"
+            id="swap"
+            aria-pressed="false"
+            title="Reverse the order of the reports"
+          >
+            <svg viewBox="0 0 20 20" width="19" height="19" aria-hidden="true">
+              <path
+                d="M5 17V3m-4 4 4-4 4 4M15 3v14m-4-4 4 4 4-4"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.7"
+              /></svg
+            ><span>Original order</span>
+          </button>
+          <button id="run" type="submit" class="primary" disabled>
+            <svg width="19" height="19" viewBox="0 0 20 20" aria-hidden="true">
+              <path
+                d="M4 4v5h5M4 9a6.6 6.6 0 1 1 .8 5"
+                stroke="currentColor"
+                fill="none"
+                stroke-width="1.8"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+              /></svg
+            ><span>Replay</span>
+          </button>
+        </form>
+        <div class="casebar">
+          <div id="quick" aria-label="Featured cases">
+            <span>Try</span>
+            <button data-case="filtered-out">Filtered test</button>
+            <button data-case="three-attempts">Mixed retries</button>
+            <button data-case="stale-artifact">Wrong revision</button>
+            <button data-case="docs-only">Wrong follow-up</button>
+          </div>
+          <span class="tiny" id="runState" role="status" aria-live="polite"
+            >Loading the evidence…</span
+          >
+        </div>
+        <p id="problem" role="alert" hidden></p>
+        <div id="workspace">
+          <article class="board">
+            <div class="board-top">
+              <h2 id="target">Loading reports</h2>
+              <span class="marker">JUnit XML</span>
+            </div>
+            <div class="target">
+              <span>Job</span><b id="job"></b><span>Revision</span
+              ><b id="rev"></b>
+            </div>
+            <div class="scope-head">
+              <strong id="num-matches"></strong>
+              <div>Keep exact matches</div>
+            </div>
+            <div id="ribbon">
+              <div
+                id="rows"
+                aria-label="All rows with the requested test ID"
+              ></div>
+              <div id="wires" aria-hidden="true"></div>
+              <div id="proof">
+                <span id="n-exact"></span><span>In scope</span>
+              </div>
+            </div>
+            <div class="legend">
+              <span><i></i> Exact job + revision</span
+              ><span><i class="cite"></i> Cited by first agent</span>
+            </div>
+            <div id="peek" aria-live="polite"></div>
+          </article>
+          <div class="decisions">
+            <article
+              id="before"
+              class="panel"
+              aria-label="First agent result"
+            ></article>
+            <article
+              id="after"
+              class="panel fixed"
+              aria-label="Evidence first result"
+            ></article>
+          </div>
+        </div>
+        <div id="follow" class="follow">
+          <div>
+            <span class="tag">Operator follow-up</span>
+            <p id="ask"></p>
+            <label hidden id="ask-edit"
+              >Try your own follow-up
+              <input
+                id="custom"
+                maxlength="220"
+                autocomplete="off"
+                placeholder="Which other job passed on this revision?"
+            /></label>
+          </div>
+          <div class="toolreply" id="advice"></div>
+        </div>
+        <details id="ledger">
+          <summary>
+            <span>Inspect the calls</span><span id="ids" class="tiny"></span>
+          </summary>
+          <div id="steps"></div>
+        </details>
+        <p class="footnote" id="how">
+          These are recorded runs on real pytest output from two synthetic CI
+          matrices. Selecting a report row reveals its source. No model runs in
+          this browser.
+        </p>
+      </section>
+      <section id="demo">
+        <div class="wrap film">
+          <div>
+            <p class="eyebrow">On the machine</p>
+            <h2>Watch the two agents run.</h2>
+            <p>
+              Both versions see the same reports. One guesses a verdict. The
+              other first verifies the target and lets the model investigate a
+              follow-up.
+            </p>
+            <p>
+              This silent screen recording shows local inference on Apple
+              silicon. The public lab above replays saved runs.
+            </p>
+            <a href="https://github.com/YangMakes/GreenWitness#run-it-yourself"
+              >Run it yourself ↗</a
+            >
+          </div>
+          <figure>
+            <video
+              id="demoVideo"
+              controls
+              playsinline
+              preload="none"
+              poster="./assets/poster.png"
+              aria-label="Live local Qwen3 inference demonstration"
+              src="./assets/live.mp4"
+            ></video>
+            <figcaption>
+              <a href="./walkthrough.txt">Read the walkthrough</a
+              ><a href="./assets/live.mp4">Open video ↗</a>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+      <section id="results" class="wrap section">
+        <p class="eyebrow">The experiment</p>
+        <h2>How often did a false pass slip through?</h2>
+        <p class="prose">
+          One false pass is one “pass” for a question whose target evidence says
+          something else. A missing test or a skipped test cannot count as a
+          pass. Each suite has 12 distinct questions, each run in both row
+          orders.
+        </p>
+        <div id="data-tabs" class="tabs">
+          <button data-dataset="demo" aria-pressed="true">Unicode lookup</button
+          ><button data-dataset="transfer" aria-pressed="false">
+            Calendar
+          </button>
+        </div>
+        <div
+          id="scorebox"
+          tabindex="0"
+          role="region"
+          aria-label="Experiment results. Scroll horizontally for all metrics."
+        ></div>
+        <div id="breakout"></div>
+        <p class="prose">
+          The rules-only control reads the same evidence without a model and
+          cannot interpret follow-ups. The final agent uses that control for the
+          verdict. Its separate advisory score requires both the right search
+          and a relevant citation, or a justified empty result.
+        </p>
+        <p class="downloads">
+          <a href="metrics.csv" download>Results CSV ↓</a
+          ><a href="trials.json" download>All trials JSON ↓</a
+          ><a
+            href="https://github.com/YangMakes/GreenWitness/blob/main/lab/PLAN.md"
+            >Experiment design ↗</a
+          >
+        </p>
+      </section>
+      <section id="traces" class="section">
+        <div class="wrap">
+          <p class="eyebrow">Trace evidence</p>
+          <h2>Inside Sentry</h2>
+          <p class="prose">
+            Open any screenshot at full size. The twelve-character trace
+            prefixes match the recorded calls. The aggregate view groups three
+            variants by suite and counts incorrect passes.
+          </p>
+          <div id="gallery"></div>
+          <p class="footnote">
+            The lab sent span metadata and token counts. Prompts, responses and
+            report contents stayed local. A tool showing 0 B has no payload
+            attached. It still executed.
+          </p>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap">
+        <span>GreenWitness • A reproducible CI experiment by YangMakes</span
+        ><a href="https://github.com/YangMakes/GreenWitness#credits"
+          >Credits &amp; AI disclosure ↗</a
+        >
+      </div>
+    </footer>
+    <noscript
+      >This interactive replay needs JavaScript.
+      <a href="./metrics.csv">Download the measured results.</a></noscript
+    >
+  </body>
+</html>

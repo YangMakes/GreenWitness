@@ -1,0 +1,42 @@
+[
+  {
+    "job": "catalog-full",
+    "report": "run-1.xml",
+    "revision": "r17"
+  },
+  {
+    "job": "catalog-min",
+    "report": "run-2.xml",
+    "revision": "r17"
+  },
+  {
+    "job": "catalog-compat",
+    "report": "run-3.xml",
+    "revision": "r17"
+  },
+  {
+    "job": "catalog-prior",
+    "report": "run-4.xml",
+    "revision": "r16"
+  },
+  {
+    "job": "catalog-smoke",
+    "report": "run-5.xml",
+    "revision": "r17"
+  },
+  {
+    "job": "catalog-retry",
+    "report": "run-6.xml",
+    "revision": "r17"
+  },
+  {
+    "job": "catalog-retry",
+    "report": "run-7.xml",
+    "revision": "r17"
+  },
+  {
+    "job": "catalog-shard",
+    "report": "run-8.xml",
+    "revision": "r17"
+  }
+]
